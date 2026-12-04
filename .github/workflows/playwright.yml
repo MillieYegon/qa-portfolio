@@ -58,6 +58,8 @@ jobs:
         working-directory: toolshop
         run: |
           docker compose exec -T -u root laravel-api composer install --no-dev --optimize-autoloader --ignore-platform-req=ext-ffi
+          # The source is mounted from the runner, so PHP can't write its cache without this
+          docker compose exec -T -u root laravel-api chmod -R 777 storage bootstrap/cache
           for i in $(seq 1 30); do
             docker compose exec -T mariadb mysqladmin ping -h localhost -u root -proot --silent && break
             echo "Waiting for MariaDB ($i/30)"; sleep 2
