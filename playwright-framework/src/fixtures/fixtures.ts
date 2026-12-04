@@ -38,7 +38,8 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   ],
 
   // Worker isolation: each worker registers its own customer once, so parallel tests never
-  // share a cart, an order history or a session.
+  // share a cart, an order history or a session. The public demo API has no endpoint for
+  // deleting customers, so accounts are not cleaned up; unique emails keep runs independent.
   account: [
     async ({ workerApi }, use, workerInfo) => {
       const user = new TestUser(`w${workerInfo.parallelIndex}`);

@@ -26,7 +26,7 @@ Read the summary, description, acceptance criteria, comments, linked tickets, su
 
 Skip the ticket, and say why, when:
 
-- There is nothing a tester can see or do (refactor, dependency bump, internal tooling, spike, technical task).
+- There is nothing a tester can see or do (refactor, dependency bump, internal tooling, spike, technical task). No new cases, but these changes can still break things: name the existing regression areas to run, based on what the change touches.
 - It is a sub-task; the parent is covered as a whole.
 - Everything it changes is already covered (found in Step 4).
 

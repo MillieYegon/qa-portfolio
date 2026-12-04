@@ -3,7 +3,7 @@ import { MESSAGES } from '../../src/data/test-data';
 
 test.describe('Sign in', () => {
   test.beforeEach(async ({ loginPage }) => {
-    await loginPage.goToLogin();
+    await loginPage.openLogin();
   });
 
   test(

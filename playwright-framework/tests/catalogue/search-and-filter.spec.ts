@@ -3,7 +3,7 @@ import { CATEGORIES, PRODUCTS } from '../../src/data/test-data';
 
 test.describe('Product catalogue', () => {
   test.beforeEach(async ({ cataloguePage }) => {
-    await cataloguePage.goToHome();
+    await cataloguePage.openHome();
     await expect(cataloguePage.productNameHeadings.first()).toBeVisible();
   });
 
@@ -16,8 +16,8 @@ test.describe('Product catalogue', () => {
       await expect(cataloguePage.searchCaption).toContainText(PRODUCTS.clawHammer);
       // Retrying assertions: the grid re-renders after the caption, so wait for it to settle
       // instead of reading it once.
-      await expect(cataloguePage.productNameHeadings.filter({ hasNotText: PRODUCTS.clawHammer })).toHaveCount(0);
-      await expect(cataloguePage.productNameHeadings.filter({ hasText: PRODUCTS.clawHammer }).first()).toBeVisible();
+      await expect(cataloguePage.productNamesNotMatching(PRODUCTS.clawHammer)).toHaveCount(0);
+      await expect(cataloguePage.productNamesMatching(PRODUCTS.clawHammer).first()).toBeVisible();
     },
   );
 
@@ -52,8 +52,8 @@ test.describe('Product catalogue', () => {
     async ({ cataloguePage }) => {
       await cataloguePage.categoryCheckbox(CATEGORIES.hammer).check();
 
-      await expect(cataloguePage.productNameHeadings.filter({ hasNotText: /hammer/i })).toHaveCount(0);
-      await expect(cataloguePage.productNameHeadings.filter({ hasText: PRODUCTS.clawHammer }).first()).toBeVisible();
+      await expect(cataloguePage.productNamesNotMatching(/hammer/i)).toHaveCount(0);
+      await expect(cataloguePage.productNamesMatching(PRODUCTS.clawHammer).first()).toBeVisible();
     },
   );
 });

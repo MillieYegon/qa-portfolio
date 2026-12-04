@@ -44,9 +44,9 @@ test.describe('Checkout payment', () => {
       await checkoutPage.goToPaymentStep();
       await checkoutPage.fillCard(INVALID_CARD);
 
-      await expect(checkoutPage.paymentErrorAlerts.filter({ hasText: MESSAGES.invalidCardNumber })).toBeVisible();
-      await expect(checkoutPage.paymentErrorAlerts.filter({ hasText: MESSAGES.expiryInPast })).toBeVisible();
-      await expect(checkoutPage.paymentErrorAlerts.filter({ hasText: MESSAGES.invalidCvv })).toBeVisible();
+      await expect(checkoutPage.paymentErrorAlert(MESSAGES.invalidCardNumber)).toBeVisible();
+      await expect(checkoutPage.paymentErrorAlert(MESSAGES.expiryInPast)).toBeVisible();
+      await expect(checkoutPage.paymentErrorAlert(MESSAGES.invalidCvv)).toBeVisible();
       await expect(checkoutPage.finishButton).toBeDisabled();
     },
   );
@@ -57,9 +57,7 @@ test.describe('Checkout payment', () => {
     async ({ checkoutPage }) => {
       await checkoutPage.goToPaymentStep();
 
-      const options = await checkoutPage.paymentMethodDropdown.locator('option').evaluateAll((els) =>
-        els.map((el) => (el as HTMLOptionElement).value).filter(Boolean),
-      );
+      const options = await checkoutPage.readPaymentMethodValues();
       expect(options).toEqual(['bank-transfer', 'cash-on-delivery', 'credit-card', 'buy-now-pay-later', 'gift-card']);
     },
   );

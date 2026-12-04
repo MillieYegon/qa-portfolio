@@ -1,6 +1,6 @@
 ---
-name: create-automated-test
-description: Turn one or more manual test cases into Playwright tests that follow this framework's conventions. Reads the case, the existing specs, page objects, fixtures and API helpers, verifies every locator against the real app, presents a plan, and writes code only after the plan is confirmed. Never invents locators or test data; flags anything missing for a person to add. Use when asked to "automate this case", "write a test for TS-###", "scaffold tests from these cases" or "/create-automated-test".
+name: generate-playwright-test
+description: Turn one or more manual test cases into Playwright tests that follow this framework's conventions. Reads the case, the existing specs, page objects, fixtures and API helpers, verifies every locator against the real app, presents a plan, and writes code only after the plan is confirmed. Never invents locators or test data; flags anything missing for a person to add. Use when asked to "automate this case", "write a test for TS-###", "scaffold tests from these cases" or "/generate-playwright-test".
 argument-hint: "<case ID(s) or pasted case text>"
 ---
 

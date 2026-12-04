@@ -11,7 +11,7 @@ export class BasePage {
     this.navSignInLink = page.getByTestId('nav-sign-in');
   }
 
-  async goToHome() {
+  async openHome() {
     await this.page.goto('/');
   }
 }

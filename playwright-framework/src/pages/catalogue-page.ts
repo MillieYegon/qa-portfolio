@@ -26,6 +26,16 @@ export class CataloguePage extends BasePage {
     await this.searchSubmitButton.click();
   }
 
+  /** Product names that contain this text or match this pattern. */
+  productNamesMatching(text: string | RegExp): Locator {
+    return this.productNameHeadings.filter({ hasText: text });
+  }
+
+  /** Product names that do not contain this text or match this pattern. */
+  productNamesNotMatching(text: string | RegExp): Locator {
+    return this.productNameHeadings.filter({ hasNotText: text });
+  }
+
   categoryCheckbox(categoryName: string): Locator {
     return this.page.getByRole('checkbox', { name: categoryName, exact: true });
   }

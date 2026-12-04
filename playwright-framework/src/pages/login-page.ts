@@ -17,7 +17,7 @@ export class LoginPage extends BasePage {
     this.accountPageHeading = page.getByTestId('page-title');
   }
 
-  async goToLogin() {
+  async openLogin() {
     await this.page.goto('/auth/login');
   }
 

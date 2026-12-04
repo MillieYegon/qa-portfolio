@@ -11,7 +11,7 @@ New features often ship without test cases, because writing them is the step QA 
 ```
 ticket (Jira via MCP, or pasted text)
   → read the ticket, acceptance criteria, linked specs and designs
-  → relevance gate: is there user-visible behaviour to test?
+  → triage: new cases, update existing cases, run existing regression only, or nothing?
   → coverage check: search existing cases by ticket key and feature area
   → write only what is missing; propose updates and deprecations for the rest
   → save as drafts (test management tool) or Markdown/CSV

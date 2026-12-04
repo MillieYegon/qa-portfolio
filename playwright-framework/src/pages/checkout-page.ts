@@ -1,5 +1,6 @@
 import { Locator, Page } from '@playwright/test';
 import { BasePage } from './base-page';
+import { TIMEOUTS } from '../../playwright.config';
 
 export type PaymentMethod = 'bank-transfer' | 'cash-on-delivery' | 'credit-card' | 'buy-now-pay-later' | 'gift-card';
 
@@ -49,6 +50,16 @@ export class CheckoutPage extends BasePage {
     this.orderConfirmation = page.locator('#order-confirmation'); // id selector: confirmation panel carries no data-test
   }
 
+  paymentErrorAlert(message: string): Locator {
+    return this.paymentErrorAlerts.filter({ hasText: message });
+  }
+
+  async readPaymentMethodValues(): Promise<string[]> {
+    return this.paymentMethodDropdown
+      .locator('option')
+      .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value).filter(Boolean));
+  }
+
   async openCheckout() {
     await this.page.goto('/checkout');
   }
@@ -64,6 +75,7 @@ export class CheckoutPage extends BasePage {
     await this.page.waitForFunction(
       (el) => (el as HTMLInputElement | null)?.value !== '',
       await this.streetInput.elementHandle(),
+      { timeout: TIMEOUTS.MEDIUM },
     );
     await this.postalCodeInput.fill(address.postalCode);
     await this.houseNumberInput.fill(address.houseNumber);
