@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ['playwright-framework/**', '.github/workflows/playwright.yml']
   pull_request:
-    paths: ['playwright-framework/**']
+    paths: ['playwright-framework/**', '.github/workflows/playwright.yml']
   schedule:
     - cron: '0 5 * * *' # nightly regression
   workflow_dispatch:
@@ -14,15 +14,37 @@ on:
         description: 'Tag to run (for example @smoke). Leave empty for the full suite.'
         required: false
 
+# CI runs its own copy of the Toolshop app instead of the public demo site.
+# The public site sits behind a bot check that blocks CI runners, and a private
+# copy gives every run a freshly seeded database nobody else is writing to.
+env:
+  TOOLSHOP_REF: d397d9c627691b186497e218436934c196288059 # pinned upstream commit; bump deliberately
+  SPRINT: sprint5
+  DISABLE_LOGGING: 'true'
+
 jobs:
   e2e:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: playwright-framework
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check out the Toolshop app
+        uses: actions/checkout@v4
+        with:
+          repository: testsmith-io/practice-software-testing
+          ref: ${{ env.TOOLSHOP_REF }}
+          path: toolshop
+
+      # Start the containers first: the Angular dev server takes a few minutes
+      # to install and compile, so it builds while Node and browsers install below.
+      - name: Start the app containers
+        working-directory: toolshop
+        run: docker compose -f docker-compose.yml up -d
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -31,8 +53,41 @@ jobs:
       - run: npm ci
       - run: npx tsc -p tsconfig.json
       - run: npx playwright install --with-deps chromium
+
+      - name: Install API dependencies, then create and seed the database
+        working-directory: toolshop
+        run: |
+          docker compose exec -T -u root laravel-api composer install --no-dev --optimize-autoloader --ignore-platform-req=ext-ffi
+          for i in $(seq 1 30); do
+            docker compose exec -T mariadb mysqladmin ping -h localhost -u root -proot --silent && break
+            echo "Waiting for MariaDB ($i/30)"; sleep 2
+          done
+          docker compose exec -T laravel-api php artisan migrate:fresh --seed --force
+
+      - name: Wait for the API and the UI to respond
+        run: |
+          wait_for() {
+            for i in $(seq 1 90); do
+              [ "$(curl -s -o /dev/null -w '%{http_code}' "$1")" = "200" ] && echo "$1 is up" && return 0
+              sleep 5
+            done
+            echo "$1 did not respond within 7.5 minutes"; return 1
+          }
+          wait_for http://localhost:8091/status
+          wait_for http://localhost:4200
+
       - name: Run tests
-        run: npx playwright test ${{ github.event.inputs.grep && format('--grep {0}', github.event.inputs.grep) || '' }}
+        env:
+          UI_BASE_URL: http://localhost:4200
+          API_BASE_URL: http://localhost:8091
+          GREP: ${{ github.event.inputs.grep }}
+        run: npx playwright test ${GREP:+--grep "$GREP"}
+
+      - name: Show app logs on failure
+        if: failure()
+        working-directory: toolshop
+        run: docker compose logs --tail 200
+
       - name: Upload HTML report
         if: always()
         uses: actions/upload-artifact@v4
